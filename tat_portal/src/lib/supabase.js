@@ -7,6 +7,7 @@ export const supabase = createClient(supabaseUrl, supabaseKey);
 // Auxiliares TAT
 export const AUXILIARES = [
   { cedula: '1088305468', nombre: 'JULIAN DAVID RODRIGUEZ MONTOYA', empresa: 'TAT' },
+  { cedula: '1088331177', nombre: 'MICHAEL STEVEN HENAO RODRIGUEZ', empresa: 'TAT' },
   { cedula: '42161511',   nombre: 'JUDY FRANCY BUITRAGO', empresa: 'TAT' },
   { cedula: '42131453',   nombre: 'DIANA GARCIA', empresa: 'TAT' },
   // Vendedoras TAT (campo nombre_cliente al registrar)

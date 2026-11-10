@@ -769,6 +769,193 @@ const PanelZenu = ({ consignaciones, onGuardar }) => {
 };
 
 // ════════════════════════════════════════════════════════════════════════════
+// PANEL ALPINA SAP
+//
+// Formato real del estado de cuenta SAP Alpina (18 columnas TSV):
+// Cliente(0) | Cta.subsidiaria(1) | Nombre(2) | Clase doc(3) | Referencia(4) |
+// Asignación(5) | Nº documento(6) | Doc.facturación(7) | Demora(8) | Valor(9) |
+// Texto(10) | Fecha(11) | Vencimiento(12) | Clave ref2(13) | Condiciones(14) |
+// Posición(15) | Doc.compensación(16) | Moneda(17)
+//
+// Solo se procesan filas con Clase doc = "DZ" (pagos/recaudos aplicados)
+// Ignorar: AB (ajustes), DD (documentos), D3/D9/DV (notas), RV (facturas), XD
+//
+// Cruce:
+//   Nº documento (col 6) = número que el auxiliar registró como comprobante
+//   Valor absoluto del valor negativo (col 9) para comparar
+//   Fecha (col 11) para desempate
+// ════════════════════════════════════════════════════════════════════════════
+const PanelAlpina = ({ consignaciones, onGuardar }) => {
+  const [texto, setTexto] = useState('');
+  const [resultados, setResultados] = useState(null);
+  const [filtro, setFiltro] = useState('todos');
+
+  const indices = React.useMemo(() => buildIndices(consignaciones), [consignaciones]);
+
+  const analizar = useCallback(() => {
+    if (!texto.trim()) return;
+    const lineas = texto.split('\n').map(l => l.trim()).filter(Boolean);
+    const filas = [];
+    const vistas = new Set();
+
+    for (const linea of lineas) {
+      const cols = linea.split('\t').map(c => c.trim());
+      if (cols.length < 10) continue;
+
+      // Ignorar encabezado
+      if (/^cliente/i.test(cols[0])) continue;
+
+      const claseDoc  = cols[3]?.trim();  // "DZ", "AB", "DD", etc.
+      const nroDoc    = cols[6]?.trim();  // Nº documento SAP
+      const valorRaw  = cols[9]?.trim();  // "-1.079.725.451" o "-2.000.000"
+      const fecha     = cols[11]?.trim(); // "28/09/2026"
+      const texto10   = cols[10]?.trim() || ''; // descripción con banco
+      const referencia = cols[4]?.trim() || '';
+
+      // Solo DZ = recaudos/pagos aplicados
+      if (claseDoc !== 'DZ') continue;
+
+      // Sin número de documento no podemos cruzar
+      if (!nroDoc || nroDoc === '0' || !nroDoc.match(/^\d+$/)) continue;
+
+      const valorBruto = normVal(valorRaw);
+      const valor = Math.abs(valorBruto);
+      if (isNaN(valor) || valor < 1000) continue;
+
+      // Solo valores negativos (cobros aplicados) — los positivos son reversiones
+      if (valorBruto >= 0) continue;
+
+      // Filtrar pagos corporativos masivos (>50M): son pagos de TYM a Alpina,
+      // no consignaciones individuales de auxiliares
+      if (valor > 50_000_000) continue;
+
+      if (vistas.has(nroDoc)) continue;
+      vistas.add(nroDoc);
+
+      // Detectar banco desde la referencia (BABAN=Bancolombia, BADAV=Davivienda, BAAGR=Agrario)
+      const banco = /BABAN/i.test(referencia) ? 'Bancolombia' :
+                    /BADAV/i.test(referencia) ? 'Davivienda'  :
+                    /BAAGR/i.test(referencia) ? 'Alpina Agrario' : '';
+
+      filas.push({
+        fecha,
+        numConsig: nroDoc,
+        banco,
+        valor,
+        refDisplay: `${nroDoc}${banco ? ' · ' + banco : ''}`,
+        descripcion: `Alpina SAP · ${banco || referencia}`,
+      });
+    }
+
+    if (filas.length === 0) {
+      toast.error('No se encontraron recaudos DZ. Verifica que el reporte tenga filas con Clase doc = DZ.');
+      return;
+    }
+
+    // Índice por fecha DD/MM/YYYY → consignaciones de ese día (±1 día por UTC)
+    const porFechaLocal = {};
+    for (const c of consignaciones) {
+      const raw = c.fecha || c.created_at || '';
+      if (!raw) continue;
+      const d = new Date(new Date(raw).getTime() - 5 * 60 * 60 * 1000);
+      const key = `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+      if (!porFechaLocal[key]) porFechaLocal[key] = [];
+      porFechaLocal[key].push(c);
+    }
+
+    const getCandidatosDia = (fechaStr) => {
+      const p = parseFecha(fechaStr);
+      if (!p) return [];
+      const keys = [];
+      for (let delta = -1; delta <= 1; delta++) {
+        const d = new Date(p.getTime() + delta * 86400000);
+        keys.push(`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`);
+      }
+      return keys.flatMap(k => porFechaLocal[k] || []);
+    };
+
+    // DEBUG
+    const debugFecha = '10/09/2026';
+    const debugCands = getCandidatosDia(debugFecha);
+    console.log(`[Alpina DEBUG] Total en memoria: ${consignaciones.length} | Para ${debugFecha}: ${debugCands.length} registros`);
+    if (debugCands.length > 0) {
+      const suma = debugCands.reduce((a, c) => a + Number(c.valor || 0), 0);
+      console.log(`  suma: $${suma}`);
+      debugCands.slice(0, 5).forEach(c => console.log(`  - ${c.banco} | $${c.valor} | fecha: ${c.fecha?.substring(0,10)}`));
+    }
+    console.log(`[Alpina DEBUG] Claves porFechaLocal:`, Object.keys(porFechaLocal).slice(0,5));
+
+    const cruzarAlpina = (f) => {
+      const fechaDate = parseFecha(f.fecha);
+
+      // 1. Cruce exacto por valor único ese día
+      const cruceSt = cruzar(
+        { comprobante: f.numConsig, cedula: null, valor: f.valor, fechaDate, permitirSoloValor: true },
+        indices
+      );
+      if (cruceSt.estado === 'ok') return cruceSt;
+
+      // 2. Suma de registros del mismo día
+      const candidatos = getCandidatosDia(f.fecha);
+      if (candidatos.length === 0) return cruceSt;
+
+      const sumaTotal = candidatos.reduce((a, c) => a + Number(c.valor || 0), 0);
+      const dif = Math.abs(sumaTotal - f.valor);
+      const tolerancia = Math.max(5000, f.valor * 0.02); // 2% o mín $5.000
+
+      if (dif <= tolerancia) {
+        return {
+          estado: 'ok',
+          registro: candidatos[0],
+          valorRegistrado: sumaTotal,
+          diferencia: dif,
+          metodo: `suma día (${candidatos.length} reg = ${money(sumaTotal)})`,
+        };
+      }
+
+      // 3. Si la suma parcial se acerca (dentro 20%), marcar revisar
+      if (dif <= f.valor * 0.20) {
+        return {
+          estado: 'valor_diferente',
+          registro: candidatos[0],
+          valorRegistrado: sumaTotal,
+          diferencia: dif,
+          metodo: `suma día parcial (${candidatos.length} reg ≈ ${money(sumaTotal)})`,
+        };
+      }
+
+      return cruceSt;
+    };
+
+    const res = filas.map(f => {
+      const cruce = cruzarAlpina(f);
+      return { ...f, ...cruce, comprobante: cruce.registro?.numero_comprobante || f.numConsig };
+    });
+
+    setResultados(res);
+    const ok  = res.filter(r => r.estado === 'ok').length;
+    const dif = res.filter(r => r.estado === 'valor_diferente').length;
+    const no  = res.filter(r => r.estado === 'no_encontrado').length;
+    toast.success(`Alpina SAP: ${res.length} recaudos · ${ok} ✅ · ${dif} ⚠️ · ${no} ❌`);
+    onGuardar?.(res);
+  }, [texto, indices]);
+
+  return (
+    <div>
+      <textarea value={texto} onChange={e => setTexto(e.target.value)}
+        placeholder={'Pega el estado de cuenta Alpina SAP.\n\nFormato TSV (18 columnas):\nCliente\tCta.subsidiaria\tNombre\tClase doc\tReferencia\tAsignación\tNº documento\tDoc.facturación\tDemora\tValor\tTexto\tFecha\tVencimiento\t...\n\nSolo se procesan filas con Clase doc = DZ (recaudos aplicados).\nIgnora AB, DD, D3, D9, DV, RV, XD.'}
+        style={{ width: '100%', minHeight: 160, resize: 'vertical', fontFamily: 'monospace', fontSize: '0.78rem', background: 'rgba(0,0,0,0.3)', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', color: 'var(--text-1)', padding: '0.75rem', lineHeight: 1.6, boxSizing: 'border-box' }}
+      />
+      <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
+        <button className="btn btn-primary" onClick={analizar} disabled={!texto.trim()} style={{ flex: 1 }}><FileSearch size={15} /> Analizar</button>
+        <button className="btn btn-ghost" onClick={() => { setTexto(''); setResultados(null); setFiltro('todos'); }}>Limpiar</button>
+      </div>
+      {resultados && <div style={{ marginTop: '1rem' }}><TablaResultados resultados={resultados} filtro={filtro} setFiltro={setFiltro} onExportar={() => exportarXlsx(resultados, 'Alpina_SAP')} onExportarPendientes={() => exportarXlsx(resultados, 'Alpina_SAP', true)} banco="Alpina SAP" /></div>}
+    </div>
+  );
+};
+
+// ════════════════════════════════════════════════════════════════════════════
 // COMPONENTE PRINCIPAL EXPORTADO
 // Autónomo: tiene su propio selector de fechas y carga sus propias consignaciones
 // ════════════════════════════════════════════════════════════════════════════
@@ -777,6 +964,7 @@ const BANCOS = [
   { id: 'davivienda',  label: '🔴 Davivienda',  color: '#ff4d6d' },
   { id: 'buzon',       label: '📬 Buzón Atlas',  color: '#00e5a0' },
   { id: 'zenu',        label: '🟣 Zenú SAP',     color: '#9b5cff' },
+  { id: 'alpina',      label: '🔵 Alpina SAP',   color: '#4f8eff' },
 ];
 
 const getDefaultRange = () => {
@@ -1097,6 +1285,7 @@ const ValidadorExtracto = ({ user, consignacionesAdmin }) => {
         {banco === 'davivienda'  && <PanelDavivienda  consignaciones={consignaciones} onGuardar={(r) => guardarEnHistorial('Davivienda', r)} />}
         {banco === 'buzon'       && <PanelBuzon       consignaciones={consignaciones} onGuardar={(r) => guardarEnHistorial('Buzon_Atlas', r)} />}
         {banco === 'zenu'        && <PanelZenu        consignaciones={consignaciones} onGuardar={(r) => guardarEnHistorial('Zenu_SAP', r)} />}
+        {banco === 'alpina'      && <PanelAlpina      consignaciones={consignaciones} onGuardar={(r) => guardarEnHistorial('Alpina_SAP', r)} />}
       </div>
       )}
     </div>
