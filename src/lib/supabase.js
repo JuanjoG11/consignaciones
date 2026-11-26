@@ -108,6 +108,7 @@ export const AUXILIARES = [
   { cedula: '1007360457', nombre: 'DUVIER IVAN GALVIS VASQUEZ', empresa: 'ALPINA' },
   { cedula: '9726421',    nombre: 'ELKIN GARCIA', empresa: 'ALPINA' },
   { cedula: '1088825425', nombre: 'JUAN DAVID RICO', empresa: 'ALPINA' },
+  { cedula: '1077087340', nombre: 'PABLO ELIECER RAMIREZ VARGAS', empresa: 'ALPINA' },
   { cedula: '1112776419', nombre: 'JAMMES ALBERTO RAMIREZ NIETO', empresa: 'ZENU' },
   { cedula: '1098724347', nombre: 'SEBASTIAN SALAZAR HENAO', empresa: 'ZENU' },
   { cedula: '1088037094', nombre: 'DANIEL FELIPE MURILLO GRANDA', empresa: 'ZENU' },
