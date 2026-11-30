@@ -777,7 +777,7 @@ const AdminPanel = ({ user }) => {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1rem' }}>
             {filtered.map(c => (
               <div key={c.id} className="card animate-in" style={{ padding: '0.5rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                <div style={{ position: 'relative', height: '180px', borderRadius: 'var(--radius-sm)', overflow: 'hidden', background: '#000' }}>
+                <div style={{ position: 'relative', height: '180px', borderRadius: 'var(--radius-sm)', overflow: 'hidden', background: 'var(--bg-card)' }}>
                   {c.file_url ? (
                     c.file_url.includes('pdf') ? (
                       <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--neon-blue)' }}>📄 PDF</div>
@@ -805,9 +805,9 @@ const AdminPanel = ({ user }) => {
             ))}
           </div>
         ) : (
-          <div className="card">
+          <div className="card" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', borderTop: '1px solid var(--border)' }}>
             {filtered.slice(0, 50).map(c => (
-              <div key={c.id} className="consign-item" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '0.75rem' }}>
+              <div key={c.id} className="consign-item" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '0.75rem', borderBottom: '1px solid var(--border)', borderRight: '1px solid var(--border)', padding: '0.75rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                   <div className="consign-icon" style={{ background: `${BANCO_COLORS[c.banco] || '#4f8eff'}18`, flexShrink: 0 }}>
                     <Building2 size={18} color={BANCO_COLORS[c.banco] || 'var(--neon-blue)'} />
@@ -868,7 +868,7 @@ const AdminPanel = ({ user }) => {
                           objectFit: 'contain',
                           borderRadius: 'var(--radius-md)',
                           border: '1px solid var(--border)',
-                          background: '#000',
+                          background: 'var(--bg-card)',
                           cursor: 'zoom-in'
                         }}
                       />

@@ -590,7 +590,8 @@ const CajeraPanel = ({ user }) => {
                 <p>Sin resultados</p>
               </div>
             ) : (
-              filtered.map(c => {
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0', borderTop: '1px solid var(--border)' }}>
+              {filtered.map(c => {
                 const bc = BANCO_COLORS[c.banco] || BANCO_COLORS['No Aplica'];
                 const isActive = selected?.id === c.id;
                 return (
@@ -598,7 +599,7 @@ const CajeraPanel = ({ user }) => {
                     key={c.id} 
                     className={`consign-item ${isActive ? 'active-item' : ''}`} 
                     onClick={() => setSelected(c)}
-                    style={isActive ? { background: 'rgba(79,142,255,0.08)', borderLeft: '3px solid var(--neon-blue)' } : {}}
+                    style={{ borderBottom: '1px solid var(--border)', borderRight: '1px solid var(--border)', padding: '0.75rem', ...(isActive ? { background: 'rgba(99,102,241,0.08)', borderLeft: '3px solid var(--neon-purple)' } : {}) }}
                   >
                     <div className="consign-icon" style={{ background: bc.bg }}>
                       <span style={{ fontSize: '1.2rem' }}>{bc.emoji}</span>
@@ -616,7 +617,8 @@ const CajeraPanel = ({ user }) => {
                     </div>
                   </div>
                 );
-              })
+              })}
+              </div>
             )}
           </div>
         </div>
@@ -679,7 +681,7 @@ const CajeraPanel = ({ user }) => {
                         <a href={signedUrl || selected.file_url} target="_blank" className="btn btn-ghost" style={{ marginTop: '1rem' }}>Ver PDF completo</a>
                       </div>
                     ) : (
-                      <div style={{ position: 'relative', borderRadius: 'var(--radius-md)', overflow: 'hidden', border: '1px solid var(--border)', background: '#000', display: 'flex', justifyContent: 'center' }}>
+                      <div style={{ position: 'relative', borderRadius: 'var(--radius-md)', overflow: 'hidden', border: '1px solid var(--border)', background: 'var(--bg-card)', display: 'flex', justifyContent: 'center' }}>
                         {signedUrl ? (
                           <img
                             src={signedUrl}

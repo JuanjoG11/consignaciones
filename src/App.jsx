@@ -49,17 +49,18 @@ function App() {
         position="top-center"
         toastOptions={{
           style: {
-            background: '#1a1a2e',
-            color: '#f0f0ff',
-            border: '1px solid rgba(255,255,255,0.1)',
+            background: 'var(--bg-surface)',
+            color: 'var(--text-1)',
+            border: '1px solid var(--border-bright)',
             borderRadius: '12px',
             fontFamily: 'Plus Jakarta Sans, sans-serif',
             fontWeight: 600,
             fontSize: '0.875rem',
             maxWidth: '340px',
+            boxShadow: '0 4px 20px rgba(139,92,246,0.15)',
           },
-          success: { iconTheme: { primary: '#00e5a0', secondary: '#060612' } },
-          error: { iconTheme: { primary: '#ff4d6d', secondary: '#060612' } },
+          success: { iconTheme: { primary: '#10b981', secondary: '#ffffff' } },
+          error: { iconTheme: { primary: '#ef4444', secondary: '#ffffff' } },
         }}
       />
 

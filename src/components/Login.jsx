@@ -86,7 +86,7 @@ const Login = ({ onLogin }) => {
   return (
     <div className="page animate-in" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 'calc(100vh - 4rem)' }}>
       <div className="mobile-container">
-        <div className="card" style={{ padding: '2.5rem 2rem', textAlign: 'center', background: 'rgba(30, 41, 59, 0.5)', backdropFilter: 'blur(20px)', border: '1px solid rgba(255,255,255,0.05)' }}>
+        <div className="card" style={{ padding: '2.5rem 2rem', textAlign: 'center', backdropFilter: 'blur(20px)' }}>
 
           {/* Header */}
           <div style={{ marginBottom: '2rem' }}>
@@ -100,13 +100,13 @@ const Login = ({ onLogin }) => {
               <ShieldCheck size={32} color="white" />
             </div>
             <h1 style={{ fontSize: '1.75rem', fontWeight: 800, letterSpacing: '-0.02em', marginBottom: '0.5rem' }}>ConsigControl</h1>
-            <p style={{ color: 'var(--text-3)', fontSize: '0.875rem' }}>Gestión de consignaciones bancarias</p>
+            <p style={{ color: 'var(--text-2)', fontSize: '0.875rem' }}>Gestión de consignaciones bancarias</p>
           </div>
 
           {/* ── PASO 1: Selección de rol ── */}
           {!selectedRole && (
             <div style={{ textAlign: 'left' }}>
-              <p style={{ fontSize: '0.75rem', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700, marginBottom: '1rem', textAlign: 'center' }}>
+              <p style={{ fontSize: '0.75rem', color: 'var(--text-2)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700, marginBottom: '1rem', textAlign: 'center' }}>
                 ¿Quién eres?
               </p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -116,7 +116,7 @@ const Login = ({ onLogin }) => {
                     onClick={() => handleRoleSelect(r.id)}
                     style={{
                       display: 'flex', alignItems: 'center', gap: '1rem',
-                      background: 'rgba(255,255,255,0.03)',
+                      background: 'var(--bg-card)',
                       border: '1px solid var(--border)',
                       borderRadius: 'var(--radius-md)',
                       padding: '1rem 1.25rem',
@@ -125,12 +125,12 @@ const Login = ({ onLogin }) => {
                       textAlign: 'left',
                     }}
                     onMouseOver={e => { e.currentTarget.style.background = `${r.color}14`; e.currentTarget.style.borderColor = `${r.color}55`; }}
-                    onMouseOut={e =>  { e.currentTarget.style.background = 'rgba(255,255,255,0.03)'; e.currentTarget.style.borderColor = 'var(--border)'; }}
+                    onMouseOut={e =>  { e.currentTarget.style.background = 'var(--bg-card)'; e.currentTarget.style.borderColor = 'var(--border)'; }}
                   >
                     <span style={{ fontSize: '1.75rem', lineHeight: 1 }}>{r.icon}</span>
                     <span style={{ flex: 1 }}>
                       <span style={{ display: 'block', fontWeight: 700, fontSize: '1rem' }}>{r.label}</span>
-                      <span style={{ fontSize: '0.72rem', color: 'var(--text-3)' }}>{r.desc}</span>
+                      <span style={{ fontSize: '0.72rem', color: 'var(--text-2)' }}>{r.desc}</span>
                     </span>
                     <ChevronRight size={16} style={{ color: 'var(--text-3)' }} />
                   </button>
@@ -190,7 +190,7 @@ const Login = ({ onLogin }) => {
                                 flex: 1,
                                 padding: '0.6rem',
                                 borderRadius: 'var(--radius-sm)',
-                                background: selectedEmpresa === m.empresa ? 'rgba(79,142,255,0.15)' : 'rgba(255,255,255,0.03)',
+                                background: selectedEmpresa === m.empresa ? 'rgba(99,102,241,0.15)' : 'var(--bg-card)',
                                 border: `1px solid ${selectedEmpresa === m.empresa ? 'var(--neon-blue)' : 'var(--border)'}`,
                                 color: selectedEmpresa === m.empresa ? 'var(--neon-blue)' : 'var(--text-2)',
                                 fontWeight: 800,
@@ -222,7 +222,7 @@ const Login = ({ onLogin }) => {
               </button>
 
               <button type="button" onClick={() => { setSelectedRole(null); setError(''); }}
-                style={{ background: 'none', border: 'none', color: 'var(--text-3)', fontSize: '0.8rem', cursor: 'pointer', textAlign: 'center', padding: '0.25rem' }}>
+                style={{ background: 'none', border: 'none', color: 'var(--text-2)', fontSize: '0.8rem', cursor: 'pointer', textAlign: 'center', padding: '0.25rem' }}>
                 ← Volver
               </button>
             </form>
@@ -282,7 +282,7 @@ const Login = ({ onLogin }) => {
               </button>
 
               <button type="button" onClick={() => { setSelectedRole(null); setError(''); }}
-                style={{ background: 'none', border: 'none', color: 'var(--text-3)', fontSize: '0.8rem', cursor: 'pointer', textAlign: 'center', padding: '0.25rem' }}>
+                style={{ background: 'none', border: 'none', color: 'var(--text-2)', fontSize: '0.8rem', cursor: 'pointer', textAlign: 'center', padding: '0.25rem' }}>
                 ← Volver
               </button>
             </form>
