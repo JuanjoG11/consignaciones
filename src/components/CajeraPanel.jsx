@@ -639,40 +639,11 @@ const CajeraPanel = ({ user }) => {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '350px 1fr', gap: '2rem' }}>
-                {/* Details list */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                  <div style={{ background: 'rgba(255,255,255,0.02)', padding: '1.25rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)' }}>
-                    <h3 style={{ fontSize: '0.85rem', color: 'var(--text-2)', marginBottom: '1rem', textTransform: 'uppercase' }}>Información del Banco</h3>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={{ color: 'var(--text-3)' }}>Entidad</span>
-                        <span style={{ fontWeight: 700 }}>{selected.banco}</span>
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={{ color: 'var(--text-3)' }}>Nº Comprobante</span>
-                        <span style={{ fontWeight: 700 }}>{selected.numero_comprobante}</span>
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={{ color: 'var(--text-3)' }}>Fecha</span>
-                        <span style={{ fontWeight: 700 }}>{format(new Date(selected.fecha), "d/MM/yyyy, h:mm a")}</span>
-                      </div>
-                    </div>
-                  </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
 
-                  {selected.motivo_rechazo && (
-                    <div style={{ background: 'rgba(255,77,109,0.08)', border: '1px solid var(--neon-red)', borderRadius: 'var(--radius-md)', padding: '1.25rem' }}>
-                      <p style={{ color: 'var(--neon-red)', fontWeight: 700, marginBottom: '0.25rem' }}>Motivo de Rechazo:</p>
-                      <p style={{ color: 'var(--text-1)' }}>{selected.motivo_rechazo}</p>
-                    </div>
-                  )}
-
-                  {renderActionButtons(false)}
-                </div>
-
-                {/* Evidence */}
+                {/* Imagen primero, grande */}
                 <div>
-                  <h3 style={{ fontSize: '0.85rem', color: 'var(--text-2)', marginBottom: '0.5rem', textTransform: 'uppercase' }}>Evidencia del Comprobante</h3>
+                  <h3 style={{ fontSize: '0.75rem', color: 'var(--text-2)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Evidencia del Comprobante</h3>
                   {selected.file_url ? (
                     selected.file_url.includes('pdf') ? (
                       <div style={{ background: 'var(--bg-card)', borderRadius: 'var(--radius-md)', padding: '3rem', textAlign: 'center', border: '2px dashed var(--border)' }}>
@@ -681,42 +652,69 @@ const CajeraPanel = ({ user }) => {
                         <a href={signedUrl || selected.file_url} target="_blank" className="btn btn-ghost" style={{ marginTop: '1rem' }}>Ver PDF completo</a>
                       </div>
                     ) : (
-                      <div style={{ position: 'relative', borderRadius: 'var(--radius-md)', overflow: 'hidden', border: '1px solid var(--border)', background: 'var(--bg-card)', display: 'flex', justifyContent: 'center' }}>
+                      <div style={{ position: 'relative', borderRadius: 'var(--radius-md)', overflow: 'hidden', border: '1px solid var(--border)', background: 'var(--bg-card)', display: 'flex', justifyContent: 'center', minHeight: 260 }}>
                         {signedUrl ? (
                           <img
                             src={signedUrl}
                             alt="Evidencia"
-                            style={{ width: '100%', maxHeight: '75vh', objectFit: 'contain' }}
+                            style={{ width: '100%', maxHeight: '55vh', objectFit: 'contain' }}
                             onError={e => {
                               e.target.style.display = 'none';
                               e.target.nextSibling.style.display = 'flex';
                             }}
                           />
                         ) : (
-                          <div style={{ width: '100%', minHeight: 200, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          <div style={{ width: '100%', minHeight: 260, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                             <div className="spinner" />
                           </div>
                         )}
                         <div style={{ display: 'none', alignItems: 'center', justifyContent: 'center', padding: '2rem', color: 'var(--text-3)', flexDirection: 'column', gap: '1rem' }}>
                           <span>⚠️ No se pudo cargar la imagen</span>
-                          <button
-                            className="btn btn-ghost"
-                            onClick={() => {
-                              setSignedUrl(null);
-                              mockDB.getSignedUrl(selected.file_url).then(url => setSignedUrl(url || selected.file_url));
-                            }}
-                          >
+                          <button className="btn btn-ghost" onClick={() => { setSignedUrl(null); mockDB.getSignedUrl(selected.file_url).then(url => setSignedUrl(url || selected.file_url)); }}>
                             🔄 Reintentar
                           </button>
                         </div>
-                        <a href={signedUrl || selected.file_url} target="_blank" className="btn btn-ghost" style={{ position: 'absolute', bottom: '1rem', right: '1rem', background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)' }}>
-                          <Eye size={16} /> Ver original
+                        <a href={signedUrl || selected.file_url} target="_blank" className="btn btn-ghost" style={{ position: 'absolute', bottom: '0.75rem', right: '0.75rem', background: 'rgba(255,255,255,0.85)', backdropFilter: 'blur(4px)', color: 'var(--text-1)', fontSize: '0.75rem', padding: '0.4rem 0.75rem' }}>
+                          <Eye size={14} /> Ver original
                         </a>
                       </div>
                     )
                   ) : (
-                    <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-3)' }}>Sin imagen adjunta</div>
+                    <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-3)', background: 'var(--bg-card)', borderRadius: 'var(--radius-md)', border: '1px dashed var(--border)' }}>Sin imagen adjunta</div>
                   )}
+                </div>
+
+                {/* Info + acciones debajo en dos columnas */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', alignItems: 'start' }}>
+                  {/* Detalles banco */}
+                  <div style={{ background: 'var(--bg-card)', padding: '1rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)' }}>
+                    <h3 style={{ fontSize: '0.75rem', color: 'var(--text-2)', marginBottom: '0.75rem', textTransform: 'uppercase' }}>Información del Banco</h3>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span style={{ color: 'var(--text-2)', fontSize: '0.8rem' }}>Entidad</span>
+                        <span style={{ fontWeight: 700, fontSize: '0.8rem' }}>{selected.banco}</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span style={{ color: 'var(--text-2)', fontSize: '0.8rem' }}>Nº Comprobante</span>
+                        <span style={{ fontWeight: 700, fontSize: '0.8rem' }}>{selected.numero_comprobante}</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span style={{ color: 'var(--text-2)', fontSize: '0.8rem' }}>Fecha</span>
+                        <span style={{ fontWeight: 700, fontSize: '0.8rem' }}>{format(new Date(selected.fecha), "d/MM/yyyy, h:mm a")}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Acciones + motivo rechazo */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                    {selected.motivo_rechazo && (
+                      <div style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid var(--neon-red)', borderRadius: 'var(--radius-md)', padding: '0.875rem' }}>
+                        <p style={{ color: 'var(--neon-red)', fontWeight: 700, marginBottom: '0.25rem', fontSize: '0.8rem' }}>Motivo de Rechazo:</p>
+                        <p style={{ color: 'var(--text-1)', fontSize: '0.8rem' }}>{selected.motivo_rechazo}</p>
+                      </div>
+                    )}
+                    {renderActionButtons(false)}
+                  </div>
                 </div>
               </div>
             </div>
