@@ -590,7 +590,7 @@ const CajeraPanel = ({ user }) => {
                 <p>Sin resultados</p>
               </div>
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0', borderTop: '1px solid var(--border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '0', borderTop: '1px solid var(--border)' }}>
               {filtered.map(c => {
                 const bc = BANCO_COLORS[c.banco] || BANCO_COLORS['No Aplica'];
                 const isActive = selected?.id === c.id;
@@ -599,7 +599,7 @@ const CajeraPanel = ({ user }) => {
                     key={c.id} 
                     className={`consign-item ${isActive ? 'active-item' : ''}`} 
                     onClick={() => setSelected(c)}
-                    style={{ borderBottom: '1px solid var(--border)', borderRight: '1px solid var(--border)', padding: '0.75rem', ...(isActive ? { background: 'rgba(99,102,241,0.08)', borderLeft: '3px solid var(--neon-purple)' } : {}) }}
+                    style={{ borderBottom: '1px solid var(--border)', padding: '0.75rem', ...(isActive ? { background: 'rgba(99,102,241,0.08)', borderLeft: '3px solid var(--neon-purple)' } : {}) }}
                   >
                     <div className="consign-icon" style={{ background: bc.bg }}>
                       <span style={{ fontSize: '1.2rem' }}>{bc.emoji}</span>
